@@ -1,0 +1,151 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Get a free hosted Postgres database in seconds: `npx create-db`
+
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum MovementType {
+  IN
+  OUT
+}
+
+enum MovementReason {
+  RESTOCK
+  SALE
+  FAULTY
+  MISSING
+  RETURN
+  ADJUSTMENT
+}
+
+enum SaleStatus {
+  COMPLETED
+  PENDING
+  REFUNDED
+}
+
+enum PaymentMethod {
+  CARD
+  CASH
+  TRANSFER
+}
+
+model User {
+  id        String    @id @default(cuid())
+  email     String    @unique
+  name      String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  business  Business?
+}
+
+model Business {
+  id                 String              @id @default(cuid())
+  userId             String              @unique
+  user               User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name               String
+  currency           String              @default("NGN")
+  address            String?
+  phone              String?
+  taxId              String?
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  categories         Category[]
+  products           Product[]
+  sales              Sale[]
+  inventoryMovements InventoryMovement[]
+}
+
+model Category {
+  id         String    @id @default(cuid())
+  name       String
+  businessId String
+  business   Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  createdAt  DateTime  @default(now())
+  products   Product[]
+
+  @@unique([businessId, name])
+  @@index([businessId])
+}
+
+model Product {
+  id                 String              @id @default(cuid())
+  name               String
+  sku                String
+  description        String?
+  price              Decimal             @db.Decimal(12, 2)
+  quantity           Int                 @default(0)
+  lowStockThreshold  Int                 @default(0)
+  businessId         String
+  business           Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  categoryId         String?
+  category           Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  saleItems          SaleItem[]
+  inventoryMovements InventoryMovement[]
+
+  @@unique([businessId, sku])
+  @@index([businessId])
+  @@index([categoryId])
+}
+
+model Sale {
+  id                 String              @id @default(cuid())
+  businessId         String
+  business           Business            @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  customerName       String
+  subtotal           Decimal             @db.Decimal(12, 2)
+  vatAmount          Decimal             @db.Decimal(12, 2)
+  totalAmount        Decimal             @db.Decimal(12, 2)
+  amountPaid         Decimal             @db.Decimal(12, 2)
+  paymentMethod      PaymentMethod
+  status             SaleStatus          @default(COMPLETED)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+  items              SaleItem[]
+  inventoryMovements InventoryMovement[]
+
+  @@index([businessId, createdAt])
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  quantity  Int
+  unitPrice Decimal @db.Decimal(12, 2)
+  subtotal  Decimal @db.Decimal(12, 2)
+
+  @@index([saleId])
+  @@index([productId])
+}
+
+model InventoryMovement {
+  id         String         @id @default(cuid())
+  businessId String
+  business   Business       @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  productId  String
+  product    Product        @relation(fields: [productId], references: [id], onDelete: Restrict)
+  saleId     String?
+  sale       Sale?          @relation(fields: [saleId], references: [id], onDelete: SetNull)
+  type       MovementType
+  reason     MovementReason
+  quantity   Int
+  note       String?
+  createdAt  DateTime       @default(now())
+
+  @@index([businessId, createdAt])
+  @@index([productId])
+  @@index([saleId])
+}
