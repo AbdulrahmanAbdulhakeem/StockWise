@@ -92,6 +92,7 @@ model Product {
   updatedAt          DateTime            @updatedAt
   saleItems          SaleItem[]
   inventoryMovements InventoryMovement[]
+  isArchived Boolean @default(false)
 
   @@unique([businessId, sku])
   @@index([businessId])

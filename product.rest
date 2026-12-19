@@ -1,0 +1,72 @@
+### Get all products
+# GET http://localhost:3000/api/products
+
+
+# Add new product
+# POST http://localhost:3000/api/products
+# Content-Type:"application/json"
+
+# {
+#   "name": "Wireless Earbuds",
+#   "sku": "EAR-001",
+#   "description": "Bluetooth wireless earbuds",
+#   "price": 25000,
+#   "quantity": 20,
+#   "lowStockThreshold": 5
+# }
+
+
+### First page
+GET http://localhost:3000/api/products?page=1&limit=2
+
+# ### Second page
+# GET http://localhost:3000/api/products?page=2&limit=2
+
+# ### Default pagination
+# GET http://localhost:3000/api/products
+
+# ### Larger page
+# GET http://localhost:3000/api/products?page=1&limit=5
+
+
+### Get one product
+GET http://localhost:3000/api/products/cmxqdqx6d00003rjyit6jf70v
+
+### Get nonexistent product
+GET http://localhost:3000/api/products/nonexistent123
+
+
+
+### Update product price
+PATCH http://localhost:3000/api/products/cmxqdqx6d00003rjyit6jf70v
+Content-Type: application/json
+
+{
+  "price": 22000
+}
+
+### Update product quantity
+PATCH http://localhost:3000/api/products/cmxqdqx6d00003rjyit6jf70v
+Content-Type: application/json
+
+{
+  "quantity": 15
+}
+
+### Invalid update: negative price
+PATCH http://localhost:3000/api/products/cmxqdqx6d00003rjyit6jf70v
+Content-Type: application/json
+
+{
+  "price": -500
+}
+
+### Invalid update: empty body
+PATCH http://localhost:3000/api/products/cmxqdqx6d00003rjyit6jf70v
+Content-Type: application/json
+
+{}
+
+### Delete product
+DELETE  http://localhost:3000/api/products/cmxqdqx6d00003rjyit6jf70v
+Content-Type: application/json
