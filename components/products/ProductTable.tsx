@@ -1,3 +1,6 @@
+"use client";
+
+import { useRouter } from "next/navigation";
 import { PackageSearch } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { formatCurrency, initials } from "@/lib/format";
@@ -71,6 +74,8 @@ const ProductTable = ({
   loading,
   error,
 }: ProductTableProps) => {
+  const router = useRouter();
+
   return (
     <div className="animate-fade-up rounded-xl border border-border/70 bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
@@ -154,7 +159,17 @@ const ProductTable = ({
                 return (
                   <tr
                     key={product.id}
-                    className="transition-colors hover:bg-muted/40"
+                    role="link"
+                    tabIndex={0}
+                    aria-label={`View ${product.name}`}
+                    onClick={() => router.push(`/product/${product.id}`)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        router.push(`/product/${product.id}`);
+                      }
+                    }}
+                    className="cursor-pointer transition-colors hover:bg-muted/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring/40"
                   >
                     <td className="px-4 py-2.5">
                       <div className="flex items-center gap-2.5">
