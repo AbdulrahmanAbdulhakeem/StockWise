@@ -1,0 +1,58 @@
+@baseUrl = http://localhost:3000/api/categories
+
+### List categories
+GET {{baseUrl}}
+
+# @name createCategory
+### Create category
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "REST Client Category"
+}
+
+### Duplicate category
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": "{{createCategory.response.body.$.data.name}}"
+}
+
+### Invalid create
+POST {{baseUrl}}
+Content-Type: application/json
+
+{
+  "name": ""
+}
+
+### Search categories
+GET {{baseUrl}}?search=rest
+
+### Get category
+GET {{baseUrl}}/{{createCategory.response.body.$.data.id}}
+
+### Update category
+PATCH {{baseUrl}}/{{createCategory.response.body.$.data.id}}
+Content-Type: application/json
+
+{
+  "name": "REST Client Category Updated"
+}
+
+### Invalid update
+PATCH {{baseUrl}}/{{createCategory.response.body.$.data.id}}
+Content-Type: application/json
+
+{}
+
+### Get nonexistent category
+GET {{baseUrl}}/nonexistent123
+
+### Delete category
+DELETE {{baseUrl}}/cmxuu6meo0003n9jyyr4dtjnx
+
+### Get deleted category
+GET {{baseUrl}}/{{createCategory.response.body.$.data.id}}

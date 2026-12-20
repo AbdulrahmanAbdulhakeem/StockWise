@@ -1,22 +1,38 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { categorySchema } from "@/lib/validations/category";
+import { Prisma } from "@/generated/prisma/client";
 
-export async function GET() {
+const categoryInclude = {
+  _count: {
+    select: { products: true },
+  },
+} as const;
+
+export async function GET(request: Request) {
   try {
     const businessId = process.env.DEV_BUSINESS_ID;
 
     if (!businessId) {
       return NextResponse.json(
-        { message: "Business ID not configures" },
+        { message: "Business ID is not configured" },
         { status: 500 },
       );
     }
 
+    const search = new URL(request.url).searchParams.get("search")?.trim();
+
+    const where: Prisma.CategoryWhereInput = {
+      businessId,
+      ...(search
+        ? { name: { contains: search, mode: "insensitive" as const } }
+        : {}),
+    };
+
     const categories = await prisma.category.findMany({
-      where: {
-        businessId,
-      },
+      where,
+      include: categoryInclude,
+      orderBy: { name: "asc" },
     });
 
     return NextResponse.json({ data: categories }, { status: 200 });
@@ -36,17 +52,27 @@ export async function POST(request: Request) {
 
     if (!businessId) {
       return NextResponse.json(
-        { message: "Business ID not configures" },
+        { message: "Business ID is not configured" },
         { status: 500 },
       );
     }
 
-    const body = await request.json();
+    let body: unknown;
+
+    try {
+      body = await request.json();
+    } catch {
+      return NextResponse.json(
+        { message: "Invalid JSON body" },
+        { status: 400 },
+      );
+    }
+
     const result = categorySchema.safeParse(body);
 
     if (!result.success) {
       return NextResponse.json(
-        { message: "Validation Failed", error: result.error.issues },
+        { message: "Validation failed", errors: result.error.issues },
         { status: 400 },
       );
     }
@@ -56,17 +82,26 @@ export async function POST(request: Request) {
         ...result.data,
         businessId,
       },
+      include: categoryInclude,
     });
 
     return NextResponse.json({ data: category }, { status: 201 });
   } catch (error) {
-     console.error("POST /api/categories:", error);
-    
-       
-    
-        return NextResponse.json(
-          { message: "Unable to create category" },
-          { status: 500 },
-        );
+    console.error("POST /api/categories:", error);
+
+    if (
+      error instanceof Prisma.PrismaClientKnownRequestError &&
+      error.code === "P2002"
+    ) {
+      return NextResponse.json(
+        { message: "A category with this name already exists" },
+        { status: 409 },
+      );
+    }
+
+    return NextResponse.json(
+      { message: "Unable to create category" },
+      { status: 500 },
+    );
   }
 }
