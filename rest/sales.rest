@@ -1,0 +1,119 @@
+@baseUrl = http://localhost:3000
+@contentType = application/json
+
+# Use fresh product IDs from GET /api/products before running.
+# Current active products (2026-12-20):
+# - cmxqdqx6g00013rjy4s255nos  DEV-2002 Wireless Mouse      qty=18
+# - cmxqdqx6g00033rjye4lftmcj  DEV-2004 Bluetooth Speaker  qty=12
+# - cmxqdqx6g00023rjyp8puj0h0  DEV-2003 Laptop Stand       qty=10
+# - cmxqdqx6g00043rjyagtawlxh  DEV-2005 Webcam HD 1080p    qty=7
+
+### 1) Create a sale with one product
+# @name createSingleSale
+POST {{baseUrl}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "customerName": "Ada Lovelace",
+  "items": [
+    {
+      "productId": "cmxqdqx6g00013rjy4s255nos",
+      "quantity": 2
+    }
+  ],
+  "paymentMethod": "CASH",
+  "amountPaid": 10000
+}
+
+### 2) Create a sale with multiple products
+# @name createMultiSale
+POST {{baseUrl}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "customerName": "Grace Hopper",
+  "items": [
+    {
+      "productId": "cmxqdqx6g00033rjye4lftmcj",
+      "quantity": 1
+    },
+    {
+      "productId": "cmxqdqx6g00023rjyp8puj0h0",
+      "quantity": 2
+    }
+  ],
+  "paymentMethod": "CARD"
+}
+
+### 3) Try selling more than the available stock (expect 409)
+# @name oversellSale
+POST {{baseUrl}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "customerName": "Stock Test",
+  "items": [
+    {
+      "productId": "cmxqdqx6g00043rjyagtawlxh",
+      "quantity": 999
+    }
+  ],
+  "paymentMethod": "TRANSFER"
+}
+
+### 4a) Check product quantity decreased after sale
+# Replace {{productId}} with a product used in request 1 or 2.
+@productId = cmxqdqx6g00013rjy4s255nos
+GET {{baseUrl}}/api/products/{{productId}}
+
+### 4b) Check inventory movements for the product (verify OUT/SALE record)
+# This endpoint may return [] if not implemented yet.
+GET {{baseUrl}}/api/inventory-movements?productId={{productId}}&limit=20
+
+### 4c) Inspect sales list (confirm sale was recorded)
+GET {{baseUrl}}/api/sales?limit=10
+
+### 5) Try an invalid product ID (expect 400)
+# @name invalidProductSale
+POST {{baseUrl}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "customerName": "Invalid Product Test",
+  "items": [
+    {
+      "productId": "not-a-real-product-id",
+      "quantity": 1
+    }
+  ],
+  "paymentMethod": "CASH",
+  "amountPaid": 1000
+}
+
+### Optional: invalid sale payload (expect 400 validation)
+POST {{baseUrl}}/api/sales
+Content-Type: {{contentType}}
+
+{
+  "customerName": "Broken Payload",
+  "items": [],
+  "paymentMethod": "CASH"
+}
+
+### GET sales (paginated)
+GET {{baseUrl}}/api/sales?page=1&limit=10
+
+### GET sales by status
+GET {{baseUrl}}/api/sales?status=COMPLETED
+
+### GET sales by payment method
+GET {{baseUrl}}/api/sales?paymentMethod=CASH
+
+### GET sales by customer search
+GET {{baseUrl}}/api/sales?search=walk-in
+
+### GET sales by date range
+GET {{baseUrl}}/api/sales?startDate=2026-12-01&endDate=2026-12-20
+
+### GET sales combined filters
+GET {{baseUrl}}/api/sales?status=PENDING&paymentMethod=TRANSFER&page=1&limit=20
