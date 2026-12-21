@@ -1,17 +1,36 @@
 import { ArrowRight } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { formatCurrency, initials } from "@/lib/format";
+import { formatCurrency, formatDate, initials } from "@/lib/format";
 
 const statusStyles = {
-  Completed:
+  COMPLETED:
     "bg-emerald-500/10 text-emerald-600 ring-emerald-500/15 dark:text-emerald-400",
-  Pending:
+  PENDING:
     "bg-amber-500/10 text-amber-600 ring-amber-500/15 dark:text-amber-400",
-  Refunded:
+  REFUNDED:
     "bg-rose-500/10 text-rose-600 ring-rose-500/15 dark:text-rose-400",
 } as const;
 
+const statusLabels = {
+  COMPLETED: "Completed",
+  PENDING: "Pending",
+  REFUNDED: "Refunded",
+} as const;
+
 type Status = keyof typeof statusStyles;
+
+interface RecentSaleItem {
+  id: string;
+  customerName: string;
+  createdAt: string;
+  itemCount: number;
+  totalAmount: number;
+  status: Status;
+}
+
+interface RecentSalesProps {
+  sales: RecentSaleItem[];
+}
 
 const avatarGradients = [
   "from-violet-500 to-indigo-500",
@@ -21,51 +40,7 @@ const avatarGradients = [
   "from-rose-500 to-pink-500",
 ];
 
-const sales: {
-  customer: string;
-  date: string;
-  items: number;
-  amount: number;
-  status: Status;
-}[] = [
-  {
-    customer: "Aarav Mehta",
-    date: "Apr 23, 2025",
-    items: 3,
-    amount: 45000,
-    status: "Completed",
-  },
-  {
-    customer: "Sofia Rossi",
-    date: "Apr 23, 2025",
-    items: 1,
-    amount: 12000,
-    status: "Completed",
-  },
-  {
-    customer: "Daniel Kim",
-    date: "Apr 22, 2025",
-    items: 2,
-    amount: 28000,
-    status: "Pending",
-  },
-  {
-    customer: "Maya Patel",
-    date: "Apr 22, 2025",
-    items: 1,
-    amount: 15000,
-    status: "Completed",
-  },
-  {
-    customer: "Lucas Silva",
-    date: "Apr 21, 2025",
-    items: 4,
-    amount: 60000,
-    status: "Refunded",
-  },
-];
-
-const RecentSales = () => {
+const RecentSales = ({ sales }: RecentSalesProps) => {
   return (
     <div className="animate-fade-up h-full rounded-xl border border-border/70 bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
@@ -96,49 +71,60 @@ const RecentSales = () => {
             </tr>
           </thead>
           <tbody className="divide-y divide-border/60">
-            {sales.map((sale, index) => (
-              <tr
-                key={`${sale.customer}-${index}`}
-                className="transition-colors hover:bg-muted/40"
-              >
-                <td className="px-4 py-2">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={cn(
-                        "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[10px] font-bold text-white shadow-sm",
-                        avatarGradients[index % avatarGradients.length],
-                      )}
-                    >
-                      {initials(sale.customer)}
-                    </span>
-                    <div className="flex flex-col leading-tight">
-                      <span className="font-medium text-foreground">
-                        {sale.customer}
-                      </span>
-                      <span className="text-[10px] text-muted-foreground">
-                        {sale.date}
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-3 py-2 text-center text-muted-foreground tabular-nums">
-                  {sale.items}
-                </td>
-                <td className="px-3 py-2 text-right font-semibold text-foreground tabular-nums">
-                  {formatCurrency(sale.amount)}
-                </td>
-                <td className="px-4 py-2 text-right">
-                  <span
-                    className={cn(
-                      "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset",
-                      statusStyles[sale.status],
-                    )}
-                  >
-                    {sale.status}
-                  </span>
+            {sales.length === 0 ? (
+              <tr>
+                <td
+                  colSpan={4}
+                  className="px-4 py-8 text-center text-xs text-muted-foreground"
+                >
+                  No sales recorded yet.
                 </td>
               </tr>
-            ))}
+            ) : (
+              sales.map((sale, index) => (
+                <tr
+                  key={sale.id}
+                  className="transition-colors hover:bg-muted/40"
+                >
+                  <td className="px-4 py-2">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={cn(
+                          "flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-gradient-to-br text-[10px] font-bold text-white shadow-sm",
+                          avatarGradients[index % avatarGradients.length],
+                        )}
+                      >
+                        {initials(sale.customerName)}
+                      </span>
+                      <div className="flex flex-col leading-tight">
+                        <span className="font-medium text-foreground">
+                          {sale.customerName}
+                        </span>
+                        <span className="text-[10px] text-muted-foreground">
+                          {formatDate(sale.createdAt)}
+                        </span>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-3 py-2 text-center text-muted-foreground tabular-nums">
+                    {sale.itemCount}
+                  </td>
+                  <td className="px-3 py-2 text-right font-semibold text-foreground tabular-nums">
+                    {formatCurrency(sale.totalAmount)}
+                  </td>
+                  <td className="px-4 py-2 text-right">
+                    <span
+                      className={cn(
+                        "inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium ring-1 ring-inset",
+                        statusStyles[sale.status],
+                      )}
+                    >
+                      {statusLabels[sale.status]}
+                    </span>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>

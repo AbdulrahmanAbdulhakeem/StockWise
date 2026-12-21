@@ -1,6 +1,10 @@
 import { Download, Plus } from "lucide-react";
 
-const DashboardOverview = () => {
+interface DashboardOverviewProps {
+  userName?: string | null;
+}
+
+const DashboardOverview = ({ userName }: DashboardOverviewProps) => {
   return (
     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-1">
@@ -12,7 +16,7 @@ const DashboardOverview = () => {
           Live overview
         </div>
         <h1 className="font-heading text-xl font-bold tracking-tight text-foreground sm:text-2xl">
-          Welcome back, John
+          Welcome back{userName ? `, ${userName}` : ""}
         </h1>
         <p className="text-xs text-muted-foreground">
           Here&apos;s what&apos;s happening with your inventory today.

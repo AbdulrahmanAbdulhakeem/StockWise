@@ -1,82 +1,116 @@
-import DashboardOverview from "@/components/dashboard/DashboardOverview";
-import LowStockProducts from "@/components/dashboard/LowStockProducts";
-import RecentSales from "@/components/dashboard/RecentSales";
-import StatCard from "@/components/dashboard/StatCard";
 import {
   Box,
   Layers,
+  ReceiptText,
   ShoppingCart,
   TriangleAlert,
+  TrendingUp,
   type LucideIcon,
 } from "lucide-react";
+import DashboardOverview from "@/components/dashboard/DashboardOverview";
+import LowStockProducts from "@/components/dashboard/LowStockProducts";
+import RecentSales from "@/components/dashboard/RecentSales";
+import RecentInventoryMovements from "@/components/dashboard/RecentInventoryMovements";
+import StatCard from "@/components/dashboard/StatCard";
+import RevenueChart from "@/components/reports/RevenueChart";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { getDashboardData } from "@/lib/dashboard";
 
-interface Stat {
-  title: string;
-  value: number;
-  description: string;
-  icon: LucideIcon;
-  trend: number;
-  positive?: boolean;
-  money?: boolean;
-  accent: "violet" | "sky" | "emerald" | "amber";
-}
+export const instant = false;
 
-const stats: Stat[] = [
-  {
-    title: "Total Products",
-    value: 128,
-    trend: 12,
-    description: "vs last month",
-    icon: Box,
-    accent: "violet",
-  },
-  {
-    title: "Inventory Value",
-    value: 2450000,
-    trend: 8,
-    description: "vs last month",
-    icon: Layers,
-    accent: "sky",
-    money: true,
-  },
-  {
-    title: "Today Sales",
-    value: 120500,
-    trend: 15,
-    description: "vs yesterday",
-    icon: ShoppingCart,
-    accent: "emerald",
-    money: true,
-  },
-  {
-    title: "Low Stock Items",
-    value: 7,
-    trend: 22,
-    positive: false,
-    description: "vs last week",
-    icon: TriangleAlert,
-    accent: "amber",
-  },
-];
+export default async function Home() {
+  await connection();
 
-export default function Home() {
+  const businessId = process.env.DEV_BUSINESS_ID;
+
+  if (!businessId) {
+    notFound();
+  }
+
+  const data = await getDashboardData(businessId);
+  const { stats } = data;
+
+  const statCards: {
+    title: string;
+    value: number;
+    description: string;
+    icon: LucideIcon;
+    trend?: number;
+    positive?: boolean;
+    money?: boolean;
+    accent: "violet" | "sky" | "emerald" | "amber";
+  }[] = [
+    {
+      title: "Total Products",
+      value: stats.totalProducts,
+      description: `${stats.totalUnits} units in stock`,
+      icon: Box,
+      accent: "violet",
+    },
+    {
+      title: "Inventory Value",
+      value: stats.inventoryValue,
+      description: "Valuation at selling prices",
+      icon: Layers,
+      accent: "sky",
+      money: true,
+    },
+    {
+      title: "Total Revenue",
+      value: stats.totalRevenue,
+      description: `${stats.completedSalesCount} completed sales`,
+      icon: TrendingUp,
+      accent: "emerald",
+      money: true,
+    },
+    {
+      title: "Total Sales",
+      value: stats.totalSalesCount,
+      description: "All-time transactions",
+      icon: ReceiptText,
+      accent: "violet",
+    },
+    {
+      title: "Today Sales",
+      value: stats.todayRevenue,
+      description: `${stats.todaySalesCount} completed today`,
+      icon: ShoppingCart,
+      accent: "emerald",
+      money: true,
+      trend: stats.todayRevenueGrowthPercent ?? undefined,
+    },
+    {
+      title: "Low Stock Items",
+      value: stats.lowStockCount,
+      description: `${stats.outOfStockCount} out of stock`,
+      icon: TriangleAlert,
+      accent: "amber",
+    },
+  ];
+
   return (
     <div className="flex h-full w-full flex-col gap-4">
-      <DashboardOverview />
+      <DashboardOverview userName={data.user?.name ?? data.user?.email ?? null} />
 
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat, index) => (
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        {statCards.map((stat, index) => (
           <StatCard key={stat.title} {...stat} delay={index * 70} />
         ))}
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-5">
         <div className="xl:col-span-3">
-          <RecentSales />
+          <RecentSales sales={data.recentSales} />
         </div>
         <div className="xl:col-span-2">
-          <LowStockProducts />
+          <LowStockProducts products={data.lowStockProducts} />
         </div>
+      </section>
+
+      <section className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <RevenueChart series={data.salesTrend} />
+        <RecentInventoryMovements movements={data.recentMovements} />
       </section>
     </div>
   );
