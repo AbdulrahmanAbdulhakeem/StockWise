@@ -1,19 +1,21 @@
+
 import prisma from "@/lib/prisma";
+import { auth } from "@/lib/auth";
 import { productSchema } from "@/lib/validations/product";
 import { Prisma } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
+
 
 export async function GET(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID not configures" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
 
+    const businessId = context.businessId;
     const { searchParams } = new URL(request.url);
 
     const page = Math.max(1, Number(searchParams.get("page")) || 1);
@@ -27,7 +29,7 @@ export async function GET(request: Request) {
     const [products, totalProducts] = await prisma.$transaction([
       prisma.product.findMany({
         where: {
-          businessId: businessId,
+          businessId,
           isArchived: false,
         },
         include: {
@@ -67,14 +69,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     let body: unknown;
 

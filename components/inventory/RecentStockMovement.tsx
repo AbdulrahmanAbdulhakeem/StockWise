@@ -99,7 +99,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {movements.map((movement) => {
+                {movements.map((movement, index) => {
                   const isStockOut = movement.type === "Stock Out";
                   const quantity = signedQuantity(movement);
 
@@ -116,9 +116,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
                           <span
                             className={cn(
                               "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-[10px] font-bold text-white shadow-sm",
-                              avatarGradients[
-                                movement.productId % avatarGradients.length
-                              ],
+                              avatarGradients[index % avatarGradients.length],
                             )}
                           >
                             {initials(movement.productName)}

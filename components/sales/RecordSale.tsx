@@ -21,13 +21,13 @@ import {
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { formatCurrency } from "@/lib/format";
+import { paymentMethodValues } from "@/lib/enums";
 import { getOrderTotal, getSubtotal, getVat } from "@/lib/sales";
 import type {
   InventoryProduct,
   NewSale,
   PaymentMethod,
   SaleLine,
-  SaleStatus,
 } from "@/lib/types";
 
 const paymentOptions: { label: PaymentMethod; value: PaymentMethod }[] = [
@@ -36,27 +36,21 @@ const paymentOptions: { label: PaymentMethod; value: PaymentMethod }[] = [
   { label: "Transfer", value: "Transfer" },
 ];
 
-const statusOptions: { label: string; value: SaleStatus }[] = [
-  { label: "Completed", value: "Completed" },
-  { label: "Pending", value: "Pending" },
-];
-
 interface RecordSaleProps {
   products: InventoryProduct[];
-  onRecord: (sale: NewSale) => void;
+  onRecord: (sale: NewSale) => Promise<void>;
 }
 
 const RecordSale = ({ products, onRecord }: RecordSaleProps) => {
   const availableProducts = products.filter((product) => product.stock > 0);
 
-  const [productId, setProductId] = useState<number | null>(
+  const [productId, setProductId] = useState<string | null>(
     availableProducts[0]?.id ?? null,
   );
   const [quantity, setQuantity] = useState("1");
   const [lines, setLines] = useState<SaleLine[]>([]);
   const [customer, setCustomer] = useState("");
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("Card");
-  const [paymentStatus, setPaymentStatus] = useState<SaleStatus>("Completed");
   const [amountPaid, setAmountPaid] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState(false);
@@ -124,7 +118,7 @@ const RecordSale = ({ products, onRecord }: RecordSaleProps) => {
     setSuccess(false);
   };
 
-  const changeQuantity = (lineId: number, delta: number) => {
+  const changeQuantity = (lineId: string, delta: number) => {
     setLines((current) =>
       current.flatMap((line) => {
         if (line.productId !== lineId) return [line];
@@ -140,35 +134,41 @@ const RecordSale = ({ products, onRecord }: RecordSaleProps) => {
     setSuccess(false);
   };
 
-  const removeLine = (lineId: number) => {
+  const removeLine = (lineId: string) => {
     setLines((current) =>
       current.filter((line) => line.productId !== lineId),
     );
     setSuccess(false);
   };
 
-  const handleRecord = () => {
+  const handleRecord = async () => {
     if (lines.length === 0) {
       setError("Add at least one product to the cart.");
       return;
     }
 
-    onRecord({
-      customer: customer.trim() || "Walk-in customer",
-      lines,
-      paymentMethod,
-      amountPaid: safePaid,
-      status: paymentStatus,
-    });
-
-    setLines([]);
-    setCustomer("");
-    setAmountPaid("");
-    setPaymentMethod("Card");
-    setPaymentStatus("Completed");
-    setQuantity("1");
     setError("");
-    setSuccess(true);
+    setSuccess(false);
+
+    try {
+      await onRecord({
+        customer: customer.trim() || "Walk-in customer",
+        lines,
+        paymentMethod,
+        amountPaid: safePaid,
+      });
+
+      setLines([]);
+      setCustomer("");
+      setAmountPaid("");
+      setPaymentMethod("Card");
+      setQuantity("1");
+      setSuccess(true);
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Unable to record sale.",
+      );
+    }
   };
 
   const hasProducts = availableProducts.length > 0;
@@ -350,58 +350,30 @@ const RecordSale = ({ products, onRecord }: RecordSaleProps) => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Payment method
-                  </label>
-                  <Select
-                    items={paymentOptions}
-                    value={paymentMethod}
-                    onValueChange={(value) => {
-                      if (value) setPaymentMethod(value);
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {paymentOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Status
-                  </label>
-                  <Select
-                    items={statusOptions}
-                    value={paymentStatus}
-                    onValueChange={(value) => {
-                      if (value) setPaymentStatus(value);
-                    }}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectGroup>
-                        {statusOptions.map((option) => (
-                          <SelectItem key={option.value} value={option.value}>
-                            {option.label}
-                          </SelectItem>
-                        ))}
-                      </SelectGroup>
-                    </SelectContent>
-                  </Select>
-                </div>
+              <div>
+                <label className="mb-1 block text-xs font-medium text-muted-foreground">
+                  Payment method
+                </label>
+                <Select
+                  items={paymentOptions}
+                  value={paymentMethod}
+                  onValueChange={(value) => {
+                    if (value) setPaymentMethod(value);
+                  }}
+                >
+                  <SelectTrigger className="w-full">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectGroup>
+                      {paymentOptions.map((option) => (
+                        <SelectItem key={option.value} value={option.value}>
+                          {option.label}
+                        </SelectItem>
+                      ))}
+                    </SelectGroup>
+                  </SelectContent>
+                </Select>
               </div>
 
               <div>

@@ -10,9 +10,11 @@
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
+    "@better-auth/prisma-adapter": "^1.7.31",
     "@hookform/resolvers": "^7.0.24",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "7",
+    "better-auth": "^1.7.31",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "dotenv": "^18.0.10",

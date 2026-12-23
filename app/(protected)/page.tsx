@@ -16,13 +16,14 @@ import RevenueChart from "@/components/reports/RevenueChart";
 import { connection } from "next/server";
 import { notFound } from "next/navigation";
 import { getDashboardData } from "@/lib/dashboard";
+import { requirePageAuth } from "@/lib/page-auth";
 
 export const instant = false;
 
 export default async function Home() {
   await connection();
 
-  const businessId = process.env.DEV_BUSINESS_ID;
+  const { businessId } = await requirePageAuth();
 
   if (!businessId) {
     notFound();

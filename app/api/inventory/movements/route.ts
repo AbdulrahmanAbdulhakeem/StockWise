@@ -3,6 +3,7 @@ import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { parseOptionalDateRange, parsePagination } from "@/lib/api";
 import { createStockMovementSchema } from "@/lib/validations/inventory";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 const MOVEMENT_TYPES = ["IN", "OUT"] as const;
 const MOVEMENT_REASONS = [
@@ -35,14 +36,13 @@ const movementInclude = {
 
 export async function GET(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     const { searchParams } = new URL(request.url);
     const { page, limit, skip } = parsePagination(searchParams, 10);
@@ -138,14 +138,13 @@ export async function GET(request: Request) {
 
 export async function POST(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     let body: unknown;
 

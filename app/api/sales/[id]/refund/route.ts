@@ -2,24 +2,24 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 type RouteContext = {
   params: Promise<{ id: string }>;
 };
 
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: RouteContext,
 ) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     const { id } = await params;
 

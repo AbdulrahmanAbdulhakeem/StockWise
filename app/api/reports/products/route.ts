@@ -1,17 +1,17 @@
 import { NextResponse } from "next/server";
 import { parseReportRange } from "@/lib/api";
 import { getProductsReport } from "@/lib/report-service";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 export async function GET(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     const { searchParams } = new URL(request.url);
     const parsed = parseReportRange(searchParams);

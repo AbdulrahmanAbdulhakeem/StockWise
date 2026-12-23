@@ -3,6 +3,7 @@ import ProductDetailsClient, {
 } from "@/components/products/ProductDetailsClient";
 import prisma from "@/lib/prisma";
 import { notFound } from "next/navigation";
+import { requirePageAuth } from "@/lib/page-auth";
 
 export const instant = false;
 
@@ -12,7 +13,7 @@ type RouteContext = {
 
 const ProductPage = async ({ params }: RouteContext) => {
   const { id } = await params;
-  const businessId = process.env.DEV_BUSINESS_ID;
+  const { businessId } = await requirePageAuth();
 
   if (!businessId) {
     notFound();

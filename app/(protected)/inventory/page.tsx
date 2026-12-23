@@ -3,10 +3,28 @@ import InventoryStat from "@/components/inventory/InventoryStat";
 import LowStockAlert from "@/components/inventory/LowStockAlert";
 import RecentStockMovement from "@/components/inventory/RecentStockMovement";
 import StockMovementForm from "@/components/inventory/StockMovementForm";
+import { getAppMovements, getAppProducts } from "@/lib/app-data";
 import { getInventorySummary, getLowStockProducts } from "@/lib/inventory";
-import { products, stockMovements } from "@/lib/inventory-data";
+import { connection } from "next/server";
+import { notFound } from "next/navigation";
+import { requirePageAuth } from "@/lib/page-auth";
 
-const Inventory = () => {
+export const instant = false;
+
+const Inventory = async () => {
+  await connection();
+
+  const { businessId } = await requirePageAuth();
+
+  if (!businessId) {
+    notFound();
+  }
+
+  const [products, stockMovements] = await Promise.all([
+    getAppProducts(businessId),
+    getAppMovements(businessId),
+  ]);
+
   const summary = getInventorySummary(products, stockMovements);
   const lowStockProducts = getLowStockProducts(products);
 

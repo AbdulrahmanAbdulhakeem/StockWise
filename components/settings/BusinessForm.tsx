@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -23,19 +23,98 @@ const currencyOptions = [
   { label: "Euro (€)", value: "EUR" },
 ];
 
-const BusinessForm = () => {
-  const [businessName, setBusinessName] = useState("Stockwise Retail Ltd");
-  const [phone, setPhone] = useState("+234 802 555 0100");
-  const [address, setAddress] = useState(
-    "12 Adeola Odeku Street, Victoria Island, Lagos, Nigeria",
-  );
-  const [currency, setCurrency] = useState("NGN");
-  const [taxId, setTaxId] = useState("NG-2291-4473");
-  const [saved, setSaved] = useState(false);
+interface BusinessRecord {
+  name: string;
+  phone: string | null;
+  address: string | null;
+  currency: string;
+  taxId: string | null;
+}
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+const BusinessForm = () => {
+  const [businessName, setBusinessName] = useState("");
+  const [phone, setPhone] = useState("");
+  const [address, setAddress] = useState("");
+  const [currency, setCurrency] = useState("NGN");
+  const [taxId, setTaxId] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    let active = true;
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/settings/business");
+
+        if (!response.ok) {
+          throw new Error("Unable to load business settings.");
+        }
+
+        const { data } = (await response.json()) as { data: BusinessRecord };
+
+        if (!active) return;
+
+        setBusinessName(data.name);
+        setPhone(data.phone ?? "");
+        setAddress(data.address ?? "");
+        setCurrency(data.currency);
+        setTaxId(data.taxId ?? "");
+      } catch (caught) {
+        if (active) {
+          setError(
+            caught instanceof Error
+              ? caught.message
+              : "Unable to load business settings.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void load();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSaved(true);
+    setSaved(false);
+    setError("");
+
+    try {
+      const response = await fetch("/api/settings/business", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: businessName,
+          phone,
+          address,
+          currency,
+          taxId,
+        }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+
+        throw new Error(payload?.message ?? "Unable to update business settings.");
+      }
+
+      setSaved(true);
+    } catch (caught) {
+      setError(
+        caught instanceof Error
+          ? caught.message
+          : "Unable to update business settings.",
+      );
+    }
   };
 
   return (
@@ -56,6 +135,7 @@ const BusinessForm = () => {
               <Input
                 id="business-name"
                 value={businessName}
+                disabled={loading}
                 onChange={(event) => {
                   setBusinessName(event.target.value);
                   setSaved(false);
@@ -73,6 +153,7 @@ const BusinessForm = () => {
               <Input
                 id="business-phone"
                 value={phone}
+                disabled={loading}
                 onChange={(event) => {
                   setPhone(event.target.value);
                   setSaved(false);
@@ -92,6 +173,7 @@ const BusinessForm = () => {
               id="business-address"
               rows={3}
               value={address}
+              disabled={loading}
               onChange={(event) => {
                 setAddress(event.target.value);
                 setSaved(false);
@@ -140,6 +222,7 @@ const BusinessForm = () => {
               <Input
                 id="business-tax"
                 value={taxId}
+                disabled={loading}
                 onChange={(event) => {
                   setTaxId(event.target.value);
                   setSaved(false);
@@ -147,9 +230,13 @@ const BusinessForm = () => {
               />
             </div>
           </div>
+
+          {error && (
+            <p className="text-[11px] text-rose-600 dark:text-rose-400">{error}</p>
+          )}
         </div>
 
-        <SaveBar saved={saved} />
+        <SaveBar saved={saved} savedMessage="Business settings updated" />
       </form>
     </SettingsCard>
   );

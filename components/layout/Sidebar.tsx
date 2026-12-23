@@ -13,6 +13,7 @@ import {
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { AppIdentity } from "@/lib/app-data";
 import { cn } from "@/lib/utils";
 import { initials } from "@/lib/format";
 
@@ -25,8 +26,15 @@ const menu = [
   { label: "Settings", url: "/settings", icon: Settings },
 ];
 
-const SideBar = ({ onNavigate }: { onNavigate?: () => void }) => {
+const SideBar = ({
+  identity,
+  onNavigate,
+}: {
+  identity: AppIdentity;
+  onNavigate?: () => void;
+}) => {
   const pathname = usePathname();
+  const displayName = identity.userName ?? identity.userEmail ?? "Account";
 
   return (
     <aside className="flex h-full w-64 shrink-0 flex-col border-r border-sidebar-border bg-sidebar">
@@ -102,13 +110,15 @@ const SideBar = ({ onNavigate }: { onNavigate?: () => void }) => {
 
       <div className="flex items-center gap-3 border-t border-sidebar-border p-3">
         <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-primary to-info text-xs font-bold text-primary-foreground">
-          {initials("John Anderson")}
+          {initials(displayName)}
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-sidebar-foreground">
-            John Anderson
+            {displayName}
           </p>
-          <p className="truncate text-xs text-muted-foreground">Administrator</p>
+          <p className="truncate text-xs text-muted-foreground">
+            {identity.businessName ?? identity.userEmail ?? "Stockwise"}
+          </p>
         </div>
         <button
           type="button"

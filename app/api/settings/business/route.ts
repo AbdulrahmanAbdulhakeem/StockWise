@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { updateBusinessSchema } from "@/lib/validations/settings";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 const businessSelect = {
   id: true,
@@ -14,16 +15,15 @@ const businessSelect = {
   updatedAt: true,
 } as const;
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     const business = await prisma.business.findUnique({
       where: { id: businessId },
@@ -50,14 +50,13 @@ export async function GET() {
 
 export async function PATCH(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     let body: unknown;
 

@@ -9,7 +9,7 @@ export type StockMovementReason =
   | "Adjustment";
 
 export interface InventoryProduct {
-  id: number;
+  id: string;
   name: string;
   sku: string;
   category: string;
@@ -19,18 +19,10 @@ export interface InventoryProduct {
 }
 
 export interface StockMovement {
-  id: number;
+  id: string;
   date: string;
-  productId: number;
+  productId: string;
   productName: string;
-  quantity: number;
-  note: string;
-  reason: StockMovementReason;
-  type: StockMovementType;
-}
-
-export interface NewStockMovement {
-  productId: number;
   quantity: number;
   note: string;
   reason: StockMovementReason;
@@ -49,7 +41,7 @@ export type SaleStatus = "Completed" | "Pending" | "Refunded";
 export type PaymentMethod = "Card" | "Cash" | "Transfer";
 
 export interface SaleLine {
-  productId: number;
+  productId: string;
   productName: string;
   quantity: number;
   unitPrice: number;
@@ -70,7 +62,6 @@ export interface NewSale {
   lines: SaleLine[];
   paymentMethod: PaymentMethod;
   amountPaid: number;
-  status: SaleStatus;
 }
 
 export interface SalesSummary {

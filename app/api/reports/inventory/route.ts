@@ -1,16 +1,16 @@
 import { NextResponse } from "next/server";
 import { getInventoryReport } from "@/lib/report-service";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     const report = await getInventoryReport(businessId);
 

@@ -1,28 +1,84 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Camera } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { initials } from "@/lib/format";
-import {
-  SaveBar,
-  SettingsCard,
-  textareaClass,
-} from "@/components/settings/SettingsUI";
+import { SaveBar, SettingsCard } from "@/components/settings/SettingsUI";
+
+interface ProfileRecord {
+  name: string | null;
+  email: string;
+}
 
 const ProfileForm = () => {
-  const [name, setName] = useState("John Anderson");
-  const [email, setEmail] = useState("john@stockwise.app");
-  const [phone, setPhone] = useState("+234 801 234 5678");
-  const [role, setRole] = useState("Administrator");
-  const [bio, setBio] = useState(
-    "Inventory manager keeping Stockwise shelves stocked and customers happy.",
-  );
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [loading, setLoading] = useState(true);
   const [saved, setSaved] = useState(false);
+  const [error, setError] = useState("");
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  useEffect(() => {
+    let active = true;
+
+    const load = async () => {
+      try {
+        const response = await fetch("/api/settings/profile");
+
+        if (!response.ok) {
+          throw new Error("Unable to load profile.");
+        }
+
+        const { data } = (await response.json()) as { data: ProfileRecord };
+
+        if (!active) return;
+
+        setName(data.name ?? "");
+        setEmail(data.email);
+      } catch (caught) {
+        if (active) {
+          setError(
+            caught instanceof Error ? caught.message : "Unable to load profile.",
+          );
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    };
+
+    void load();
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    setSaved(true);
+    setSaved(false);
+    setError("");
+
+    try {
+      const response = await fetch("/api/settings/profile", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ name, email }),
+      });
+
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => null)) as {
+          message?: string;
+        } | null;
+
+        throw new Error(payload?.message ?? "Unable to update profile.");
+      }
+
+      setSaved(true);
+    } catch (caught) {
+      setError(
+        caught instanceof Error ? caught.message : "Unable to update profile.",
+      );
+    }
   };
 
   return (
@@ -34,7 +90,7 @@ const ProfileForm = () => {
         <div className="space-y-3 p-4">
           <div className="flex items-center gap-3">
             <div className="flex h-14 w-14 items-center justify-center rounded-full bg-gradient-to-br from-primary to-info text-sm font-bold text-primary-foreground shadow-sm">
-              {initials(name)}
+              {initials(name || email)}
             </div>
             <button
               type="button"
@@ -56,6 +112,7 @@ const ProfileForm = () => {
               <Input
                 id="profile-name"
                 value={name}
+                disabled={loading}
                 onChange={(event) => {
                   setName(event.target.value);
                   setSaved(false);
@@ -74,69 +131,21 @@ const ProfileForm = () => {
                 id="profile-email"
                 type="email"
                 value={email}
+                disabled={loading}
                 onChange={(event) => {
                   setEmail(event.target.value);
                   setSaved(false);
                 }}
               />
             </div>
-
-            <div>
-              <label
-                htmlFor="profile-phone"
-                className="mb-1 block text-xs font-medium text-muted-foreground"
-              >
-                Phone
-              </label>
-              <Input
-                id="profile-phone"
-                value={phone}
-                onChange={(event) => {
-                  setPhone(event.target.value);
-                  setSaved(false);
-                }}
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="profile-role"
-                className="mb-1 block text-xs font-medium text-muted-foreground"
-              >
-                Role
-              </label>
-              <Input
-                id="profile-role"
-                value={role}
-                onChange={(event) => {
-                  setRole(event.target.value);
-                  setSaved(false);
-                }}
-              />
-            </div>
           </div>
 
-          <div>
-            <label
-              htmlFor="profile-bio"
-              className="mb-1 block text-xs font-medium text-muted-foreground"
-            >
-              Bio
-            </label>
-            <textarea
-              id="profile-bio"
-              rows={3}
-              value={bio}
-              onChange={(event) => {
-                setBio(event.target.value);
-                setSaved(false);
-              }}
-              className={textareaClass}
-            />
-          </div>
+          {error && (
+            <p className="text-[11px] text-rose-600 dark:text-rose-400">{error}</p>
+          )}
         </div>
 
-        <SaveBar saved={saved} />
+        <SaveBar saved={saved} savedMessage="Profile updated" />
       </form>
     </SettingsCard>
   );

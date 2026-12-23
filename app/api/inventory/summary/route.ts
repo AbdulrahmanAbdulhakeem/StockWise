@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { roundMoney, toNumber } from "@/lib/api";
+import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 type InventorySummaryRow = {
   totalProducts: number;
@@ -11,16 +12,15 @@ type InventorySummaryRow = {
   outOfStockCount: number;
 };
 
-export async function GET() {
+export async function GET(request: Request) {
   try {
-    const businessId = process.env.DEV_BUSINESS_ID;
+    const context = await getAuthenticatedBusiness(request.headers);
 
-    if (!businessId) {
-      return NextResponse.json(
-        { message: "Business ID is not configured" },
-        { status: 500 },
-      );
+    if ("error" in context && context.error) {
+      return authError(context.error);
     }
+
+    const businessId = context.businessId;
 
     const [summaryRows, movementStats] = await Promise.all([
       prisma.$queryRaw<InventorySummaryRow[]>(Prisma.sql`

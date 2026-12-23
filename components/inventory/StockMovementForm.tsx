@@ -17,10 +17,11 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { useRouter } from "next/navigation";
+import { movementReasonValues, movementTypeValues } from "@/lib/enums";
 import { cn } from "@/lib/utils";
 import type {
   InventoryProduct,
-  NewStockMovement,
   StockMovementReason,
   StockMovementType,
 } from "@/lib/types";
@@ -30,15 +31,16 @@ const reasonsByType: Record<StockMovementType, StockMovementReason[]> = {
   "Stock Out": ["Sale", "Faulty", "Missing"],
 };
 
-type SubmitState = "idle" | "success" | "error";
+type SubmitState = "idle" | "saving" | "success" | "error";
 
 interface StockMovementFormProps {
   products: InventoryProduct[];
 }
 
 const StockMovementForm = ({ products }: StockMovementFormProps) => {
+  const router = useRouter();
   const [type, setType] = useState<StockMovementType>("Stock In");
-  const [productId, setProductId] = useState<number | null>(
+  const [productId, setProductId] = useState<string | null>(
     products[0]?.id ?? null,
   );
   const [quantity, setQuantity] = useState("");
@@ -64,7 +66,7 @@ const StockMovementForm = ({ products }: StockMovementFormProps) => {
     setState("idle");
   };
 
-  const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const parsedQuantity = Number(quantity);
 
@@ -73,19 +75,33 @@ const StockMovementForm = ({ products }: StockMovementFormProps) => {
       return;
     }
 
-    const movement: NewStockMovement = {
-      productId,
-      quantity: Math.floor(parsedQuantity),
-      note: note.trim(),
-      reason,
-      type,
-    };
+    setState("saving");
 
-    void movement;
+    try {
+      const response = await fetch("/api/inventory/movements", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId,
+          quantity: Math.floor(parsedQuantity),
+          note: note.trim(),
+          reason: movementReasonValues[reason],
+          type: movementTypeValues[type],
+        }),
+      });
 
-    setState("success");
-    setQuantity("");
-    setNote("");
+      if (!response.ok) {
+        setState("error");
+        return;
+      }
+
+      setState("success");
+      setQuantity("");
+      setNote("");
+      router.refresh();
+    } catch {
+      setState("error");
+    }
   };
 
   const hasProducts = products.length > 0;
@@ -231,6 +247,8 @@ const StockMovementForm = ({ products }: StockMovementFormProps) => {
               <CheckCircle2 className="h-3.5 w-3.5" />
               Movement recorded successfully.
             </p>
+          ) : state === "saving" ? (
+            <p className="text-[11px] text-muted-foreground">Saving movement…</p>
           ) : state === "error" ? (
             <p className="text-[11px] text-rose-600 dark:text-rose-400">
               Select a product and enter a quantity greater than 0.
@@ -248,11 +266,11 @@ const StockMovementForm = ({ products }: StockMovementFormProps) => {
 
           <button
             type="submit"
-            disabled={!hasProducts}
+            disabled={!hasProducts || state === "saving"}
             className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
           >
             <Save className="h-3.5 w-3.5" />
-            Record movement
+            {state === "saving" ? "Saving…" : "Record movement"}
           </button>
         </div>
       </form>
