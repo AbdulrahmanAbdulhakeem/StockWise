@@ -1,6 +1,5 @@
 
 import prisma from "@/lib/prisma";
-import { auth } from "@/lib/auth";
 import { productSchema } from "@/lib/validations/product";
 import { Prisma } from "@/generated/prisma/client";
 import { NextResponse } from "next/server";
@@ -125,6 +124,19 @@ export async function POST(request: Request) {
         },
       },
     });
+
+    if (result.data.quantity > 0) {
+      await prisma.inventoryMovement.create({
+        data: {
+          businessId,
+          productId: product.id,
+          type: "IN",
+          reason: "RESTOCK",
+          quantity: result.data.quantity,
+          note: "Initial stock recorded when product was added.",
+        },
+      });
+    }
 
     return NextResponse.json({ data: product }, { status: 201 });
   } catch (error) {
