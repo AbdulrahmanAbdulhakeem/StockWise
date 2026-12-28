@@ -60,20 +60,21 @@ export async function getAuthenticatedBusiness(headers: Headers) {
     };
   }
 
-  const business = await prisma.business.findUnique({
-    where: {
+  // Self-heal for legacy users who predate auto-business creation.
+  const fallbackName =
+    session.user.name?.trim() ? `${session.user.name.trim()}'s Business` : "My Business";
+
+  const business = await prisma.business.upsert({
+    where: { userId: session.user.id },
+    create: {
       userId: session.user.id,
+      name: fallbackName,
     },
+    update: {},
     select: {
       id: true,
     },
   });
-
-  if (!business) {
-    return {
-      error: "no_business" as const,
-    };
-  }
 
   return {
     businessId: business.id,

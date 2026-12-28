@@ -14,7 +14,6 @@ import RecentInventoryMovements from "@/components/dashboard/RecentInventoryMove
 import StatCard from "@/components/dashboard/StatCard";
 import RevenueChart from "@/components/reports/RevenueChart";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
 import { getDashboardData } from "@/lib/dashboard";
 import { requirePageAuth } from "@/lib/page-auth";
 
@@ -24,10 +23,6 @@ export default async function Home() {
   await connection();
 
   const { businessId } = await requirePageAuth();
-
-  if (!businessId) {
-    notFound();
-  }
 
   const data = await getDashboardData(businessId);
   const { stats } = data;

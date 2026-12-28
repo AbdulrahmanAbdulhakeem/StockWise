@@ -8,7 +8,7 @@ import type { AppIdentity } from "@/lib/app-data";
 
 export interface PageAuth {
   userId: string;
-  businessId: string | null;
+  businessId: string;
   identity: AppIdentity;
 }
 
@@ -29,8 +29,18 @@ export const requirePageAuth = cache(async (): Promise<PageAuth> => {
     redirect("/login");
   }
 
-  const business = await prisma.business.findUnique({
+  // Self-heal: ensure the authenticated user always owns a business workspace.
+  // This covers legacy accounts created before auto-business creation existed.
+  const fallbackName =
+    session.user.name?.trim() ? `${session.user.name.trim()}'s Business` : "My Business";
+
+  const business = await prisma.business.upsert({
     where: { userId: session.user.id },
+    create: {
+      userId: session.user.id,
+      name: fallbackName,
+    },
+    update: {},
     select: {
       id: true,
       name: true,
@@ -40,11 +50,11 @@ export const requirePageAuth = cache(async (): Promise<PageAuth> => {
 
   return {
     userId: session.user.id,
-    businessId: business?.id ?? null,
+    businessId: business.id,
     identity: {
-      userName: business?.user.name ?? session.user.name ?? null,
+      userName: business.user.name ?? session.user.name ?? null,
       userEmail: session.user.email,
-      businessName: business?.name ?? null,
+      businessName: business.name,
     },
   };
 });

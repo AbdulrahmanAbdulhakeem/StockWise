@@ -15,10 +15,6 @@ const ProductPage = async ({ params }: RouteContext) => {
   const { id } = await params;
   const { businessId } = await requirePageAuth();
 
-  if (!businessId) {
-    notFound();
-  }
-
   const product = await prisma.product.findFirst({
     where: {
       id,

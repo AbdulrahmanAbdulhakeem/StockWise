@@ -1,3 +1,6 @@
+"use client";
+
+import { useState } from "react";
 import {
   ArrowDownRight,
   ArrowRight,
@@ -25,21 +28,24 @@ const typeStyles = {
     "bg-rose-500/10 text-rose-600 ring-rose-500/15 dark:text-rose-400",
 } as const;
 
+const PAGE_SIZE = 8;
+
 interface RecentStockMovementProps {
   movements: StockMovement[];
 }
 
 const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
-  const netChange = getNetChange(movements);
-  const stockInCount = movements.filter(
+  const [expanded, setExpanded] = useState(false);
+  const visibleMovements = expanded ? movements : movements.slice(0, PAGE_SIZE);
+  const netChange = getNetChange(visibleMovements);
+  const stockInCount = visibleMovements.filter(
     (movement) => movement.type === "Stock In",
   ).length;
-  const stockOutCount = movements.filter(
-    (movement) => movement.type === "Stock Out",
-  ).length;
+  const stockOutCount = visibleMovements.length - stockInCount;
+  const hasMore = movements.length > PAGE_SIZE;
 
   return (
-    <div className="animate-fade-up flex h-full flex-col overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
+    <div className="animate-fade-up flex flex-col overflow-hidden rounded-xl border border-border/70 bg-card shadow-sm">
       <div className="flex items-center justify-between border-b border-border/70 px-4 py-3">
         <div className="flex items-center gap-2.5">
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-500/10 text-amber-600 ring-1 ring-inset ring-amber-500/15 dark:text-amber-400">
@@ -54,22 +60,29 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
             </p>
           </div>
         </div>
-        <button
-          type="button"
-          className="inline-flex items-center gap-1 rounded-lg text-xs font-medium text-primary transition-colors hover:text-primary/80"
-        >
-          View all <ArrowRight className="h-3 w-3" />
-        </button>
+        {hasMore && (
+          <button
+            type="button"
+            onClick={() => setExpanded((value) => !value)}
+            className="inline-flex items-center gap-1 rounded-lg text-xs font-medium text-primary transition-colors hover:text-primary/80"
+          >
+            {expanded ? "Show less" : `View all (${movements.length})`}
+            <ArrowRight
+              className={cn(
+                "h-3 w-3 transition-transform",
+                expanded && "-rotate-90",
+              )}
+            />
+          </button>
+        )}
       </div>
 
       {movements.length === 0 ? (
-        <div className="flex flex-1 flex-col items-center justify-center gap-2 px-4 py-12 text-center">
+        <div className="flex flex-col items-center justify-center gap-2 px-4 py-10 text-center">
           <div className="flex h-10 w-10 items-center justify-center rounded-full bg-muted text-muted-foreground">
             <PackageSearch className="h-5 w-5" />
           </div>
-          <p className="text-sm font-medium text-foreground">
-            No movements yet
-          </p>
+          <p className="text-sm font-medium text-foreground">No movements yet</p>
           <p className="text-xs text-muted-foreground">
             Stock movements will appear here once recorded.
           </p>
@@ -77,7 +90,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
       ) : (
         <>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-left text-sm">
+            <table className="w-full min-w-[680px] text-left text-sm">
               <thead>
                 <tr className="border-b border-border/70 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
                   <th className="whitespace-nowrap px-4 py-2.5 text-left font-semibold">
@@ -99,7 +112,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
                 </tr>
               </thead>
               <tbody className="divide-y divide-border/60">
-                {movements.map((movement, index) => {
+                {visibleMovements.map((movement, index) => {
                   const isStockOut = movement.type === "Stock Out";
                   const quantity = signedQuantity(movement);
 
@@ -115,7 +128,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
                         <div className="flex items-center gap-2.5">
                           <span
                             className={cn(
-                              "flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-[10px] font-bold text-white shadow-sm",
+                              "flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br text-[10px] font-bold text-white shadow-sm",
                               avatarGradients[index % avatarGradients.length],
                             )}
                           >
@@ -166,7 +179,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
                       </td>
                       <td className="px-4 py-2.5 text-xs text-muted-foreground">
                         <span
-                          className="block max-w-[180px] truncate"
+                          className="block max-w-[160px] truncate"
                           title={movement.note}
                         >
                           {movement.note}
@@ -192,6 +205,11 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
               >
                 {netChange >= 0 ? `+${netChange}` : netChange} units
               </span>
+              {hasMore && !expanded && (
+                <span className="text-muted-foreground/70">
+                  · showing {visibleMovements.length} of {movements.length}
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-3 text-muted-foreground">
               <span className="inline-flex items-center gap-1.5">

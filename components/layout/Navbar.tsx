@@ -1,6 +1,7 @@
-import { Bell, ChevronDown, CircleHelp, Menu, Search } from "lucide-react";
+import { Bell, CircleHelp, Menu, Search } from "lucide-react";
 import type { AppIdentity } from "@/lib/app-data";
-import { initials } from "@/lib/format";
+import ThemeToggle from "@/components/layout/ThemeToggle";
+import UserMenu from "@/components/layout/UserMenu";
 
 export default function Navbar({
   identity,
@@ -9,8 +10,6 @@ export default function Navbar({
   identity: AppIdentity;
   onMenuClick?: () => void;
 }) {
-  const displayName = identity.userName ?? identity.userEmail ?? "Account";
-
   return (
     <header className="sticky top-0 z-20 flex h-14 w-full shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-background/80 px-4 backdrop-blur-xl sm:h-16 sm:px-5 lg:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -45,6 +44,8 @@ export default function Navbar({
           <CircleHelp className="h-[18px] w-[18px]" />
         </button>
 
+        <ThemeToggle />
+
         <button
           type="button"
           aria-label="Notifications"
@@ -59,23 +60,7 @@ export default function Navbar({
 
         <div className="mx-1 hidden h-6 w-px bg-border sm:block" />
 
-        <button
-          type="button"
-          className="flex items-center gap-2.5 rounded-full py-1 pl-1 pr-1 transition-colors hover:bg-muted sm:pr-2"
-        >
-          <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-primary to-info text-[11px] font-bold text-primary-foreground">
-            {initials(displayName)}
-          </span>
-          <span className="hidden text-left leading-tight sm:block">
-            <span className="block text-sm font-semibold text-foreground">
-              {displayName}
-            </span>
-            <span className="block text-[11px] text-muted-foreground">
-              {identity.userEmail ?? identity.businessName ?? "Signed in"}
-            </span>
-          </span>
-          <ChevronDown className="hidden h-4 w-4 text-muted-foreground sm:block" />
-        </button>
+        <UserMenu identity={identity} />
       </div>
     </header>
   );

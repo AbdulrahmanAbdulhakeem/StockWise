@@ -2,7 +2,6 @@ import SalesHeader from "@/components/sales/SalesHeader";
 import SalesWorkspace from "@/components/sales/SalesWorkspace";
 import { getAppProducts, getAppSales } from "@/lib/app-data";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
 import { requirePageAuth } from "@/lib/page-auth";
 
 export const instant = false;
@@ -11,10 +10,6 @@ const Sales = async () => {
   await connection();
 
   const { businessId } = await requirePageAuth();
-
-  if (!businessId) {
-    notFound();
-  }
 
   const [initialSales, products] = await Promise.all([
     getAppSales(businessId),

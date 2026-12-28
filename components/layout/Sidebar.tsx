@@ -120,13 +120,14 @@ const SideBar = ({
             {identity.businessName ?? identity.userEmail ?? "Stockwise"}
           </p>
         </div>
-        <button
-          type="button"
+        <Link
+          href="/settings"
           aria-label="Account settings"
+          onClick={onNavigate}
           className="rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >
           <Settings className="h-4 w-4" />
-        </button>
+        </Link>
       </div>
     </aside>
   );

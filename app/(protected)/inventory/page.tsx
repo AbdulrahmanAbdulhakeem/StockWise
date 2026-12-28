@@ -6,7 +6,6 @@ import StockMovementForm from "@/components/inventory/StockMovementForm";
 import { getAppMovements, getAppProducts } from "@/lib/app-data";
 import { getInventorySummary, getLowStockProducts } from "@/lib/inventory";
 import { connection } from "next/server";
-import { notFound } from "next/navigation";
 import { requirePageAuth } from "@/lib/page-auth";
 
 export const instant = false;
@@ -15,10 +14,6 @@ const Inventory = async () => {
   await connection();
 
   const { businessId } = await requirePageAuth();
-
-  if (!businessId) {
-    notFound();
-  }
 
   const [products, stockMovements] = await Promise.all([
     getAppProducts(businessId),
@@ -36,10 +31,10 @@ const Inventory = async () => {
       />
       <InventoryStat summary={summary} />
       <StockMovementForm products={products} />
-      <div className="grid grid-cols-1 gap-4 lg:grid-cols-[2fr_1fr]">
+      <section className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
         <RecentStockMovement movements={stockMovements} />
         <LowStockAlert products={lowStockProducts} />
-      </div>
+      </section>
     </div>
   );
 };
