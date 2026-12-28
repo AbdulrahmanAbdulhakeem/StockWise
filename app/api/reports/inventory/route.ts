@@ -3,9 +3,11 @@ import { getInventoryReport } from "@/lib/report-service";
 import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 export async function GET(request: Request) {
+  // Opt out of build-time prerendering before entering try/catch so Next.js
+  // handles connection()'s prerender bail-out rather than logging it as a 500.
+  await connection();
+
   try {
-    // Opt out of build-time prerendering before accessing request headers.
-    await connection();
     const context = await getAuthenticatedBusiness(request.headers);
 
     if ("error" in context && context.error) {
