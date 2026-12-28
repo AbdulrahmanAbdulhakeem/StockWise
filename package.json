@@ -6,12 +6,15 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "postinstall": "prisma generate"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
     "@better-auth/prisma-adapter": "^1.7.31",
     "@hookform/resolvers": "^7.0.24",
+    "@neon/config": "^1.20.0",
+    "@neon/env": "^2.2.1",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "7",
     "better-auth": "^1.7.31",
