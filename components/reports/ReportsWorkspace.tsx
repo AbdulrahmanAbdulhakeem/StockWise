@@ -1,7 +1,6 @@
 "use client";
 
 import { useState } from "react";
-import { Download } from "lucide-react";
 import ReportStats from "@/components/reports/ReportStats";
 import RevenueChart from "@/components/reports/RevenueChart";
 import TopProductsReport from "@/components/reports/TopProductsReport";
@@ -17,14 +16,7 @@ import {
   getRevenueGrowth,
   type ReportRange,
 } from "@/lib/reports";
-import {
-  getSaleItemCount,
-  getSaleTotal,
-  getSalesSummary,
-  getSubtotal,
-  getTopProducts,
-  getVat,
-} from "@/lib/sales";
+import { getSalesSummary, getTopProducts } from "@/lib/sales";
 import { getStockValue } from "@/lib/inventory";
 import type { InventoryProduct, Sale } from "@/lib/types";
 
@@ -58,46 +50,6 @@ const ReportsWorkspace = ({ sales, products, today }: ReportsWorkspaceProps) => 
   const series = getDailySeries(filtered, bounds);
   const topProducts = getTopProducts(filtered);
   const inventoryValue = getStockValue(products);
-
-  const handleExport = () => {
-    const escape = (value: string) => `"${value.replace(/"/g, '""')}"`;
-    const rows: string[][] = [
-      [
-        "Transaction",
-        "Date",
-        "Customer",
-        "Items",
-        "Subtotal",
-        "VAT",
-        "Total",
-        "Payment method",
-        "Status",
-      ],
-      ...filtered.map((sale) => [
-        sale.id,
-        sale.date,
-        sale.customer,
-        String(getSaleItemCount(sale)),
-        String(getSubtotal(sale.lines)),
-        String(getVat(sale.lines)),
-        String(getSaleTotal(sale)),
-        sale.paymentMethod,
-        sale.status,
-      ]),
-    ];
-
-    const csv = rows.map((row) => row.map(escape).join(",")).join("\n");
-    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-
-    link.href = url;
-    link.download = `stockwise-sales-${bounds.start}-to-${bounds.end}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <div className="flex flex-col gap-4">
@@ -151,16 +103,6 @@ const ReportsWorkspace = ({ sales, products, today }: ReportsWorkspaceProps) => 
           <span className="text-[11px] text-muted-foreground tabular-nums">
             {formatShortDate(bounds.start)} – {formatShortDate(bounds.end)}
           </span>
-
-          <button
-            type="button"
-            onClick={handleExport}
-            disabled={filtered.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-primary px-3 py-2 text-xs font-semibold text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 disabled:pointer-events-none disabled:opacity-50"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </button>
         </div>
       </div>
 

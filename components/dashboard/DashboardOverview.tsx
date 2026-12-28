@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Download, Plus } from "lucide-react";
+import { Plus } from "lucide-react";
 import AddProductForm, {
   type Category,
 } from "@/components/products/AddProductForm";
@@ -89,13 +89,6 @@ const DashboardOverview = ({ userName }: DashboardOverviewProps) => {
         </div>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-border bg-card px-3 py-1.5 text-xs font-medium text-foreground shadow-sm transition-colors hover:bg-muted"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export
-          </button>
           <button
             type="button"
             onClick={handleOpenAddProduct}
