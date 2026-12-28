@@ -1,10 +1,12 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { parseReportRange } from "@/lib/api";
 import { getProductsReport } from "@/lib/report-service";
 import { getAuthenticatedBusiness, authError } from "@/lib/auth-guard";
 
 export async function GET(request: Request) {
   try {
+    // Opt out of build-time prerendering before accessing request headers.
+    await connection();
     const context = await getAuthenticatedBusiness(request.headers);
 
     if ("error" in context && context.error) {

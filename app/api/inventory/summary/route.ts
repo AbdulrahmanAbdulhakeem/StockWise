@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextResponse, connection } from "next/server";
 import { Prisma } from "@/generated/prisma/client";
 import prisma from "@/lib/prisma";
 import { roundMoney, toNumber } from "@/lib/api";
@@ -14,6 +14,8 @@ type InventorySummaryRow = {
 
 export async function GET(request: Request) {
   try {
+    // Opt out of build-time prerendering before accessing request headers.
+    await connection();
     const context = await getAuthenticatedBusiness(request.headers);
 
     if ("error" in context && context.error) {
