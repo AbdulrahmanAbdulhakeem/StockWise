@@ -1,4 +1,5 @@
-import { Bell, CircleHelp, Menu, Search } from "lucide-react";
+import Link from "next/link";
+import { Bell, Box, CircleHelp, Menu, Search } from "lucide-react";
 import type { AppIdentity } from "@/lib/app-data";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import UserMenu from "@/components/layout/UserMenu";
@@ -22,7 +23,20 @@ export default function Navbar({
           <Menu className="h-[18px] w-[18px]" />
         </button>
 
-        <div className="group relative flex w-full max-w-md items-center gap-2 rounded-xl border border-border/80 bg-card px-3 py-1.5 text-sm shadow-sm transition-colors focus-within:border-ring/60 focus-within:ring-2 focus-within:ring-ring/15 sm:py-2">
+        <Link
+          href="/"
+          className="flex min-w-0 items-center gap-2 sm:hidden"
+          aria-label="Stockwise home"
+        >
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-primary to-info text-primary-foreground shadow-sm">
+            <Box className="h-4 w-4" />
+          </span>
+          <span className="truncate font-heading text-sm font-bold tracking-tight text-foreground">
+            Stockwise
+          </span>
+        </Link>
+
+        <div className="group relative hidden w-full max-w-md items-center gap-2 rounded-xl border border-border/80 bg-card px-3 py-1.5 text-sm shadow-sm transition-colors focus-within:border-ring/60 focus-within:ring-2 focus-within:ring-ring/15 sm:flex sm:py-2">
           <Search className="h-4 w-4 shrink-0 text-muted-foreground" />
           <input
             type="text"

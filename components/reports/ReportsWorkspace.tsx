@@ -65,7 +65,7 @@ const ReportsWorkspace = ({ sales, products, today }: ReportsWorkspaceProps) => 
                 aria-pressed={isActive}
                 onClick={() => setRange(option.value)}
                 className={cn(
-                  "rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
+                  "rounded-lg border px-2.5 py-1.5 text-[11px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                   isActive
                     ? "border-transparent bg-primary text-primary-foreground shadow-sm"
                     : "border-border/70 bg-card text-muted-foreground hover:bg-muted hover:text-foreground",

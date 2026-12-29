@@ -277,15 +277,16 @@ const ProductDetailsClient = ({ product, categories }: ProductDetailsClientProps
 
   return (
     <div className="mx-auto w-full max-w-5xl space-y-4 p-4 sm:p-6">
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <Button
           type="button"
           variant="ghost"
           size="sm"
+          aria-label="Back to products"
           onClick={() => router.push("/product")}
         >
           <ArrowLeft />
-          Back to products
+          <span className="hidden sm:inline">Back to products</span>
         </Button>
         <div className="flex items-center gap-2">
           <Button type="button" variant="outline" size="sm" onClick={handleOpenEdit}>

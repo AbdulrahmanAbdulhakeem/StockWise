@@ -54,7 +54,7 @@ const RecentSales = ({ sales }: RecentSalesProps) => {
         </div>
         <button
           type="button"
-          className="inline-flex items-center gap-1 rounded-lg text-xs font-medium text-primary transition-colors hover:text-primary/80"
+          className="inline-flex items-center gap-1 rounded-lg py-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
         >
           View all <ArrowRight className="h-3 w-3" />
         </button>

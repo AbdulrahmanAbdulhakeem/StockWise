@@ -64,7 +64,7 @@ const RecentStockMovement = ({ movements }: RecentStockMovementProps) => {
           <button
             type="button"
             onClick={() => setExpanded((value) => !value)}
-            className="inline-flex items-center gap-1 rounded-lg text-xs font-medium text-primary transition-colors hover:text-primary/80"
+            className="inline-flex items-center gap-1 rounded-lg py-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80"
           >
             {expanded ? "Show less" : `View all (${movements.length})`}
             <ArrowRight

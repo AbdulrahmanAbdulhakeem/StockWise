@@ -31,7 +31,7 @@ const SettingsWorkspace = () => {
 
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-[220px_1fr]">
-      <nav className="flex gap-1 overflow-x-auto rounded-xl border border-border/70 bg-card p-1.5 shadow-sm lg:flex-col lg:overflow-visible">
+      <nav className="flex flex-wrap gap-1 rounded-xl border border-border/70 bg-card p-1.5 shadow-sm lg:flex-col">
         {sections.map((section) => {
           const Icon = section.icon;
           const isActive = active === section.id;
